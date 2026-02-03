@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>English Typing Test</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef1f5;padding:0;margin:0;}
+header{background:#1565c0;color:white;padding:15px;font-size:24px;text-align:center;}
+.container{max-width:900px;margin:20px auto;background:white;padding:20px;border-radius:8px;box-shadow:0 0 8px rgba(0,0,0,0.1);}
+label{font-weight:600;}
+select, input{padding:8px 6px;margin:8px 0;width:100%;font-size:16px;border:1px solid #999;border-radius:4px;}
+button{background:#1565c0;color:white;padding:10px 18px;border:none;border-radius:5px;font-size:16px;cursor:pointer;}
+button:hover{background:#0d47a1;}
+#textDisplay{background:#fafafa;padding:12px;border:1px solid #ccc;border-radius:4px;min-height:120px;font-size:18px;line-height:1.5; margin:10px 0;}
+span.correct{color:green;}
+span.incorrect{color:red;}
+.stats{margin-top:15px;font-size:18px;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<header>English Typing Test</header>
+<div class="container">
+
+  <label>Your Name:</label>
+  <input type="text" id="userName" placeholder="Enter your name">
+
+  <label>Select Duration:</label>
+  <select id="durationSelect">
+    <option value="1">1 Minute</option>
+    <option value="2">2 Minutes</option>
+    <option value="5">5 Minutes</option>
+    <option value="10">10 Minutes</option>
+  </select>
+
+  <label>Select Passage:</label>
+  <select id="passageSelect">
+    <option value="Typing improves productivity and efficiency">Practice makes you faster and accurate.</option>
+    <option value="Consistency in typing practice leads to improvement in speed and accuracy">Typing is an essential skill for modern jobs.</option>
+  </select>
+
+  <button onclick="startTest()">Start Test</button>
+
+  <div id="typingArea" class="hidden">
+    <div id="textDisplay"></div>
+    <textarea id="textInput" oninput="checkTyping()" placeholder="Type here..."></textarea>
+    <div class="stats">
+      Time Left: <span id="timer"></span> sec |
+      WPM: <span id="wpm">0</span> |
+      Accuracy: <span id="accuracy">100</span>%
+    </div>
+  </div>
+
+</div>
+
+<script>
+let timerInterval, timeLeft, originalText;
+const textDisplay = document.getElementById("textDisplay");
+const textInput = document.getElementById("textInput");
+const timerEl = document.getElementById("timer");
+const wpmEl = document.getElementById("wpm");
+const accuracyEl = document.getElementById("accuracy");
+
+function startTest() {
+  const duration = parseInt(document.getElementById("durationSelect").value);
+  timeLeft = duration * 60;
+  originalText = document.getElementById("passageSelect").value;
+  textDisplay.innerHTML = originalText.split("").map(ch => `<span>${ch}</span>`).join("");
+  document.getElementById("typingArea").classList.remove("hidden");
+  textInput.value = "";
+  textInput.disabled = false;
+  textInput.focus();
+  timerEl.textContent = timeLeft;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+    if(timeLeft <= 0) endTest();
+  }, 1000);
+}
+
+function checkTyping() {
+  const input = textInput.value;
+  const spans = textDisplay.querySelectorAll("span");
+  let correctChars = 0;
+  spans.forEach((span, i) => {
+    const typed = input[i];
+    if(!typed) {span.classList.remove("correct","incorrect");}
+    else if(typed === span.textContent) {span.classList.add("correct"); span.classList.remove("incorrect"); correctChars++;}
+    else {span.classList.add("incorrect"); span.classList.remove("correct");}
+  });
+
+  const totalTyped = input.length;
+  const accuracy = totalTyped ? Math.round((correctChars/totalTyped)*100) : 100;
+  accuracyEl.textContent = accuracy;
+
+  const minutes = ( (document.getElementById("durationSelect").value * 60 - timeLeft) / 60 ) || 1;
+  const words = input.trim().split(/\s+/).length;
+  wpmEl.textContent = Math.round(words/minutes) || 0;
+}
+
+function endTest() {
+  clearInterval(timerInterval);
+  textInput.disabled = true;
+  alert("Time up! Your WPM: "+wpmEl.textContent+" | Accuracy: "+accuracyEl.textContent+"%");
+}
+</script>
+
+</body>
+</html>
